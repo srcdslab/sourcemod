@@ -15,9 +15,9 @@ jobs:
           submodules: recursive
 
       - uses: actions/setup-python@v7
-        name: Setup Python 3.10
+        name: Setup Python 3.13
         with:
-          python-version: "3.10"
+          python-version: "3.13"
 
       - name: Install Python dependencies
         working-directory: tools/language_check
