@@ -9,9 +9,9 @@ on:
   push:
     branches:
       - '1.13-[0-9]+'
+  # Any base branch, so a PR stacked on another PR's branch builds too. PRs to master never run
+  # this: their workflows come from master, which does not have this file.
   pull_request:
-    branches:
-      - '1.13-[0-9]+'
   workflow_dispatch:
 
 env:
@@ -25,6 +25,10 @@ env:
   # mmsource-1.12 folder and pulls from its own origin, so it stays on this repository.
   MMSOURCE_REPO: https://github.com/srcdslab/metamod-source
   MMSOURCE_BRANCH: 1.12-dev
+  # hl2sdk css 286b555 (2026-12-16, "Sync with changes in hl2sdk-tf2") changed the KeyValues layout
+  # to match the CS:S 11345315 binaries (2026-12-15). tier1 is built from the hl2sdk-css checkout,
+  # so the build refuses an older one.
+  HL2SDK_CSS_MIN: 286b555929381b82adb0ccc9a1c793bde0e9e0bf
 
 jobs:
   build:
@@ -52,6 +56,13 @@ jobs:
           mkdir -p sourcemod
           git clone --recursive -b "$MMSOURCE_BRANCH" "$MMSOURCE_REPO" mmsource-1.12
           ../sourcemod/tools/checkout-deps.sh -s "$SDKS"
+          # Log the exact SDK and MM:S trees this build uses.
+          git -C mmsource-1.12 log -1 --format='mmsource-1.12: %H %cI %s'
+          git -C hl2sdk-css log -1 --format='hl2sdk-css: %H %cI %s'
+          if ! git -C hl2sdk-css merge-base --is-ancestor "$HL2SDK_CSS_MIN" HEAD; then
+            echo "::error::hl2sdk-css is older than $HL2SDK_CSS_MIN (KeyValues layout of CS:S 11345315)"
+            exit 1
+          fi
 
       - name: Build
         working-directory: sourcemod
