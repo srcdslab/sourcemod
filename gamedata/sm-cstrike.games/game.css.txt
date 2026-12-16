@@ -46,7 +46,7 @@
 				"windows"	"274"
 				"windows64"	"309"
 				"linux"		"27"
-				"linux64"	"37"
+				"linux64"	"35"
 			}
 			//Offset into CheckWinLimit to find T team score offset from gamerules. For windows this is an offset into CCSGameRules::Think
 			"TTeamScoreOffset"
@@ -54,7 +54,7 @@
 				"windows"	"395"
 				"windows64"	"454"
 				"linux"		"38"
-				"linux64"	"57"
+				"linux64"	"53"
 			}
 		}
 		"Signatures"
