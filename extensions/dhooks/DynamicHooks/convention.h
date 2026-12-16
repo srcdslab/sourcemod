@@ -225,6 +225,24 @@ public:
 	virtual void ReturnPtrChanged(CRegisters* pRegisters, void* pReturnPtr) = 0;
 
 	/*
+	Called by the post-hook when the original function has returned, before the call arguments are put
+	back in their registers. A convention whose return value register can also hold an argument (xmm0 on
+	x86_64 System V) copies the return value out of it here, so that the post-hooks read both values.
+
+	@param <pRegisters>:
+	A snapshot of all saved registers.
+	*/
+	virtual void ReturnValueFromRegisters(CRegisters* pRegisters) {}
+
+	/*
+	Called once the post-hooks are done: puts the return value back in its register for the caller.
+
+	@param <pRegisters>:
+	A snapshot of all saved registers.
+	*/
+	virtual void ReturnValueToRegisters(CRegisters* pRegisters) {}
+
+	/*
 	Save the return value in a seperate buffer, so we can restore it after calling the original function.
 
 	@param <pRegisters>:
