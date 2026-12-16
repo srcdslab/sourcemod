@@ -18,8 +18,9 @@ env:
   ARCH: x86,x86_64
   # NiDE only runs CS:S on Linux (checked on 2026-11-13), so only that SDK is built.
   SDKS: css
-  MARIADB_CONNECTOR_C_VERSION: '3.4.9'
-  MARIADB_CONNECTOR_C_RELEASE: '3.4.9-sm.5'
+  # SM 7427 still links MySQL 5.7 (MariaDB Connector/C came later upstream); checkout-deps.sh
+  # downloads it into mysql-5.7 and mysql-5.7-x86_64.
+  MYSQL_VERSION: '5.7'
   # srcdslab MM:S 1.12-dev carries the Linux x86_64 SourceHook work (srcdslab/metamod-source#4)
   # that the x86_64 DHooks needs (x64JitWriter::leave). checkout-deps.sh keeps an existing
   # mmsource-1.12 folder and pulls from its own origin, so it stays on this repository.
@@ -78,8 +79,8 @@ jobs:
             --targets="$ARCH" \
             --mms-path="$deps/mmsource-1.12" \
             --hl2sdk-root="$deps" \
-            --mariadb-path="$deps/mariadb-connector-c-$MARIADB_CONNECTOR_C_VERSION-x86" \
-            --mariadb64-path="$deps/mariadb-connector-c-$MARIADB_CONNECTOR_C_VERSION-x86_64"
+            --mysql-path="$deps/mysql-$MYSQL_VERSION" \
+            --mysql64-path="$deps/mysql-$MYSQL_VERSION-x86_64"
           ambuild
 
       - name: Package
