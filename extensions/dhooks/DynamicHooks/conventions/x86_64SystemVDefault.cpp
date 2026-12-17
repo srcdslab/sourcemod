@@ -130,6 +130,16 @@ x86_64SystemVDefault::x86_64SystemVDefault(std::vector<DataTypeSized_t> &vecArgT
 			}
 		}
 	}
+
+	if (m_returnType.custom_register == None && (m_returnType.type == DATA_TYPE_FLOAT || m_returnType.type == DATA_TYPE_DOUBLE)) {
+		for (const auto& arg : m_vecArgTypes) {
+			if (arg.custom_register == XMM0) {
+				m_sharedReturnRegister = XMM0;
+				m_pReturnBuffer = std::make_unique<std::uint8_t[]>(16);
+				break;
+			}
+		}
+	}
 }
 
 std::vector<Register_t> x86_64SystemVDefault::GetRegisters()
@@ -267,6 +277,12 @@ void x86_64SystemVDefault::ArgumentPtrChanged(unsigned int index, CRegisters* re
 
 void* x86_64SystemVDefault::GetReturnPtr(CRegisters* registers)
 {
+	// The return value register also holds an argument
+	if (m_pReturnBuffer)
+	{
+		return m_pReturnBuffer.get();
+	}
+
 	// Custom return value register
 	if (m_returnType.custom_register != None)
 	{
@@ -283,6 +299,22 @@ void* x86_64SystemVDefault::GetReturnPtr(CRegisters* registers)
 
 void x86_64SystemVDefault::ReturnPtrChanged(CRegisters* pRegisters, void* pReturnPtr)
 {
+}
+
+void x86_64SystemVDefault::ReturnValueFromRegisters(CRegisters* registers)
+{
+	if (m_pReturnBuffer)
+	{
+		memcpy(m_pReturnBuffer.get(), registers->GetRegister(m_sharedReturnRegister)->m_pAddress, m_returnType.size);
+	}
+}
+
+void x86_64SystemVDefault::ReturnValueToRegisters(CRegisters* registers)
+{
+	if (m_pReturnBuffer)
+	{
+		memcpy(registers->GetRegister(m_sharedReturnRegister)->m_pAddress, m_pReturnBuffer.get(), m_returnType.size);
+	}
 }
 
 void x86_64SystemVDefault::SaveReturnValue(CRegisters* registers)

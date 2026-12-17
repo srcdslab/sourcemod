@@ -153,6 +153,10 @@ ReturnAction_t CHook::HookHandler(HookType_t eHookType)
 	{
 		ReturnAction_t lastPreReturnAction = m_LastPreReturnAction.back();
 		m_LastPreReturnAction.pop_back();
+		// The original function ran: keep its return value apart before the arguments are put back,
+		// in case they share a register (see ICallingConvention::ReturnValueFromRegisters).
+		if (lastPreReturnAction < ReturnAction_Supercede)
+			m_pCallingConvention->ReturnValueFromRegisters(m_pRegisters);
 		if (lastPreReturnAction >= ReturnAction_Override)
 			m_pCallingConvention->RestoreReturnValue(m_pRegisters);
 		if (lastPreReturnAction < ReturnAction_Supercede)
@@ -169,6 +173,10 @@ ReturnAction_t CHook::HookHandler(HookType_t eHookType)
 		{
 			m_LastPreReturnAction.push_back(returnAction);
 			m_pCallingConvention->SaveCallArguments(m_pRegisters);
+		}
+		else
+		{
+			m_pCallingConvention->ReturnValueToRegisters(m_pRegisters);
 		}
 		return returnAction;
 	}
@@ -188,6 +196,10 @@ ReturnAction_t CHook::HookHandler(HookType_t eHookType)
 			m_pCallingConvention->SaveReturnValue(m_pRegisters);
 		if (returnAction < ReturnAction_Supercede)
 			m_pCallingConvention->SaveCallArguments(m_pRegisters);
+	}
+	else
+	{
+		m_pCallingConvention->ReturnValueToRegisters(m_pRegisters);
 	}
 
 	return returnAction;

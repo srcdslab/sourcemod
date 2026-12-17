@@ -61,7 +61,15 @@ public:
 	virtual void SaveCallArguments(CRegisters* pRegisters) override;
 	virtual void RestoreCallArguments(CRegisters* pRegisters) override;
 
+	virtual void ReturnValueFromRegisters(CRegisters* registers) override;
+	virtual void ReturnValueToRegisters(CRegisters* registers) override;
+
 protected:
+	// A float/double return value comes back in xmm0, which also holds the first float/double argument.
+	// For such a function the return value lives in m_pReturnBuffer, so that it neither overwrites the
+	// argument nor gets overwritten by it while the hooks run (see GetReturnPtr). None otherwise.
+	Register_t m_sharedReturnRegister = None;
+	std::unique_ptr<std::uint8_t[]> m_pReturnBuffer;
 };
 
 #endif // _X86_64_SYSTEMV_DEFAULT_H
