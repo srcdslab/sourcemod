@@ -32,6 +32,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "MenuVoting.h"
+#include "MenuStyle_Base.h"
 #include "PlayerManager.h"
 #include "sourcemm_api.h"
 #include <sourcemod.h>
@@ -365,7 +366,7 @@ void VoteMenuHandler::StartVoting()
 	m_bStarted = true;
 
 	IBaseMenu *menu = m_pCurMenu;
-	AutoHandleRooter ahr(menu->GetHandle());
+	AutoHandleRooter ahr(GetMenuRootHandle(menu));
 	m_pHandler->OnMenuVoteStart(menu);
 
 	if (!m_bStarted)
@@ -434,7 +435,7 @@ void VoteMenuHandler::EndVoting()
 		IBaseMenu *menu = m_pCurMenu;
 		IMenuHandler *handler = m_pHandler;
 		InternalReset();
-		AutoHandleRooter ahr(menu ? menu->GetHandle() : BAD_HANDLE);
+		AutoHandleRooter ahr(GetMenuRootHandle(menu));
 		handler->OnMenuVoteCancel(menu, VoteCancel_Generic);
 		handler->OnMenuEnd(menu, MenuEnd_VotingCancelled);
 		return;
@@ -464,7 +465,7 @@ void VoteMenuHandler::EndVoting()
 		IBaseMenu *menu = m_pCurMenu;
 		IMenuHandler *handler = m_pHandler;
 		InternalReset();
-		AutoHandleRooter ahr(menu ? menu->GetHandle() : BAD_HANDLE);
+		AutoHandleRooter ahr(GetMenuRootHandle(menu));
 		handler->OnMenuVoteCancel(menu, VoteCancel_NoVotes);
 		handler->OnMenuEnd(menu, MenuEnd_VotingCancelled);
 		return;
@@ -496,7 +497,7 @@ void VoteMenuHandler::EndVoting()
 	InternalReset();
 
 	/* Send vote info */
-	AutoHandleRooter ahr(menu ? menu->GetHandle() : BAD_HANDLE);
+	AutoHandleRooter ahr(GetMenuRootHandle(menu));
 	handler->OnMenuVoteResults(menu, &vote);
 	handler->OnMenuEnd(menu, MenuEnd_VotingDone);
 }

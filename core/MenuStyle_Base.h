@@ -163,6 +163,7 @@ public:
 	virtual bool IsPerClientShuffled();
 	virtual unsigned int GetRealItemIndex(int client, unsigned int position);
 	unsigned int GetBaseMemUsage();
+	Handle_t GetRootHandle();
 private:
 	void InternalDelete();
 protected:
@@ -175,10 +176,13 @@ protected:
 	IdentityToken_t *m_pOwner;
 	bool m_bDeleting;
 	bool m_bWillFreeHandle;
+	bool m_bHandleDestroyed;
 	Handle_t m_hHandle;
 	IMenuHandler *m_pHandler;
 	unsigned int m_nFlags;
 	std::vector<uint8_t> m_RandomMaps[SM_MAXPLAYERS+1];
 };
+
+Handle_t GetMenuRootHandle(IBaseMenu *menu);
 
 #endif //_INCLUDE_MENUSTYLE_BASE_H
