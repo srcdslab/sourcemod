@@ -97,7 +97,7 @@ void BaseMenuStyle::_CancelClientMenu(int client, MenuCancelReason reason, bool 
 		RemoveClientFromWatch(client);
 	}
 
-	Handle_t hndl = menu ? menu->GetHandle() : BAD_HANDLE;
+	Handle_t hndl = GetMenuRootHandle(menu);
 	AutoHandleRooter ahr(hndl);
 
 	/* Fire callbacks */
@@ -391,7 +391,7 @@ void BaseMenuStyle::ClientPressedKey(int client, unsigned int key_press)
 		RemoveClientFromWatch(client);
 	}
 
-	Handle_t hndl = menu ? menu->GetHandle() : BAD_HANDLE;
+	Handle_t hndl = GetMenuRootHandle(menu);
 	AutoHandleRooter ahr(hndl);
 
 	if (cancel)
@@ -579,7 +579,7 @@ bool BaseMenuStyle::RedoClientMenu(int client, ItemOrder order)
 	CBaseMenuPlayer *player = GetMenuPlayer(client);
 	menu_states_t &states = player->states;
 
-	AutoHandleRooter ahr(states.menu ? states.menu->GetHandle() : BAD_HANDLE);
+	AutoHandleRooter ahr(GetMenuRootHandle(states.menu));
 
 	player->bAutoIgnore = true;
 	IMenuPanel *display = g_Menus.RenderMenu(client, states, order);
@@ -612,7 +612,7 @@ bool BaseMenuStyle::RedoClientMenu(int client, ItemOrder order)
 CBaseMenu::CBaseMenu(IMenuHandler *pHandler, IMenuStyle *pStyle, IdentityToken_t *pOwner) : 
 m_pStyle(pStyle), m_Pagination(7), m_bShouldDelete(false), m_bCancelling(false), 
 m_pOwner(pOwner ? pOwner : g_pCoreIdent), m_bDeleting(false), m_bWillFreeHandle(false), 
-m_hHandle(BAD_HANDLE), m_pHandler(pHandler), m_nFlags(MENUFLAG_BUTTON_EXIT)
+m_bHandleDestroyed(false), m_hHandle(BAD_HANDLE), m_pHandler(pHandler), m_nFlags(MENUFLAG_BUTTON_EXIT)
 {
 }
 
@@ -628,6 +628,25 @@ Handle_t CBaseMenu::GetHandle()
 	}
 
 	return m_hHandle;
+}
+
+Handle_t CBaseMenu::GetRootHandle()
+{
+	/* Once the Handle system frees our Handle, a clone would bring its
+	 * reference count back from zero and free it (and this menu) twice.
+	 */
+	if (m_bHandleDestroyed)
+	{
+		return BAD_HANDLE;
+	}
+
+	return GetHandle();
+}
+
+Handle_t GetMenuRootHandle(IBaseMenu *menu)
+{
+	/* Every IBaseMenu in core is a CBaseMenu */
+	return menu ? static_cast<CBaseMenu *>(menu)->GetRootHandle() : BAD_HANDLE;
 }
 
 bool CBaseMenu::AppendItem(const char *info, const ItemDrawInfo &draw)
@@ -843,6 +862,12 @@ void CBaseMenu::Destroy(bool releaseHandle)
 
 	/* Save the destruction hint about our handle */
 	m_bWillFreeHandle = releaseHandle;
+
+	/* Called from the Handle destructor: our Handle must not be rooted again */
+	if (!releaseHandle)
+	{
+		m_bHandleDestroyed = true;
+	}
 
 	/* Now actually do stuff */
 	if (!m_bCancelling || m_bShouldDelete)
